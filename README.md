@@ -146,7 +146,9 @@ python tests/tts_cache.test.py
 Some tests are integration tests: two in `brain.test.js` need the Kokoro model
 files, and one in `coder.test.js` needs `npm install` to have been run. In a
 fresh clone without those, they fail. On the author's machine the project notes
-record 122 passing. **The tests do not launch the Electron app.**
+record 122 passing. When this repo was prepared (2026-12-06), a clean copy ran
+97 passed / 4 failed: 3 are the integration tests above, and the 4th was not
+investigated. **The tests do not launch the Electron app.**
 
 ## What works vs. unfinished
 
