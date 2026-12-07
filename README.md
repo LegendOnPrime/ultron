@@ -187,7 +187,7 @@ Not verified / unfinished:
 - Not truly always-on: no crash watchdog, no packaged build, login-only.
 - The Artifact tool and `design` skill are not available to Agent SDK sessions;
   `send_to_terminal.ps1` is a workaround and `SendKeys` drops characters on long text.
-- `package.json` says `"license": "UNLICENSED"`; no open-source license has been chosen.
+- Licensed under MIT (see `LICENSE`).
 
 ## Status
 
@@ -209,3 +209,7 @@ no support.
 - 2026-10-06: autostart made opt-in.
 
 This public repo is a fresh snapshot; the original commit history is not included.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE). You need your own API keys and accounts for any service this code talks to. None are included.
