@@ -1,0 +1,114 @@
+/* ULTRON core — the reactive orb, its themes, and the TRON face.
+   Layered over the existing chrome rather than replacing it, so the vault
+   atlas, reader, console and coder panel all keep working untouched. */
+
+@font-face {
+  font-family: 'TronDisplay';
+  src: url('assets/tron.ttf') format('truetype');
+  font-display: block;
+}
+
+/* Four palettes, swapped by one class on <body>. Every colour below is a
+   variable so a theme change is an attribute write, never a re-render. */
+body.t-blue {
+  --u-neon: #45E0FF; --u-neon2: #0E7FB8; --u-hot: #FFFFFF;
+  --u-ink: #CFE9F7; --u-title: var(--u-neon);
+  --u-glow: 0 0 10px var(--u-neon), 0 0 22px rgba(69,224,255,0.10);
+  --u-idle: #2E7FA8; --u-listen: #45E0FF; --u-think: #1E9CFF;
+  --u-speak: #FFFFFF; --u-alert: #FF3B4E;
+}
+body.t-white {
+  --u-neon: #E8F4FF; --u-neon2: #7E93A6; --u-hot: #FFFFFF;
+  --u-ink: #F4FAFF; --u-title: var(--u-neon);
+  --u-glow: 0 0 10px var(--u-neon), 0 0 22px rgba(232,244,255,0.08);
+  --u-idle: #5A6B78; --u-listen: #C8DCE8; --u-think: #8FA9BA;
+  --u-speak: #FFFFFF; --u-alert: #FF3B4E;
+}
+body.t-mix {
+  --u-neon: #45E0FF; --u-neon2: #0E7FB8; --u-hot: #FFFFFF;
+  --u-ink: #FFFFFF; --u-title: var(--u-hot);
+  --u-glow: 0 0 7px var(--u-neon), 0 0 18px var(--u-neon), 0 0 34px var(--u-neon2);
+  --u-idle: #2E7FA8; --u-listen: #45E0FF; --u-think: #1E9CFF;
+  --u-speak: #FFFFFF; --u-alert: #FF3B4E;
+}
+body.t-black {
+  --u-neon: #6E8A9C; --u-neon2: #33454F; --u-hot: #FFFFFF;
+  --u-ink: #C6D4DE; --u-title: var(--u-ink);
+  --u-glow: 0 0 8px rgba(140,165,180,0.35);
+  --u-idle: #3E6F8A; --u-listen: #45E0FF; --u-think: #1E9CFF;
+  --u-speak: #FFFFFF; --u-alert: #FF3B4E;
+}
+
+/* ---------------------------------------------------------- state hues ---
+   The redesign took hue out of the palette on purpose: panels separate by
+   weight and position, not colour. These two are the deliberate exception,
+   because they do not decorate anything -- they answer "why is it not
+   responding to me", which is the one question the HUD must never make the
+   user guess at.
+
+     APEX  violet  -- a game owns the microphone; wake word mandatory
+     MUTED red     -- ULTRON will not speak
+
+   They override whichever theme is active, so `body.t-black.state-apex` must
+   win: hence the doubled class selector. Keep them AFTER the four themes. */
+body.state-apex.state-apex {
+  --u-neon: #9A5AFF; --u-neon2: #4A2A8A; --u-hot: #E8D9FF;
+  --u-ink: #DCCCF7; --u-title: var(--u-neon);
+  --u-glow: 0 0 10px var(--u-neon), 0 0 24px rgba(154,90,255,0.14);
+  --u-idle: #5B3A9E; --u-listen: #9A5AFF; --u-think: #7B4AE0;
+  --u-speak: #E8D9FF;
+}
+body.state-muted.state-muted {
+  --u-neon: #FF3B4E; --u-neon2: #7A1A24; --u-hot: #FFD9DD;
+  --u-ink: #F7CCD1; --u-title: var(--u-neon);
+  --u-glow: 0 0 10px var(--u-neon), 0 0 24px rgba(255,59,78,0.14);
+  --u-idle: #8A2E38; --u-listen: #FF3B4E; --u-think: #E02B3C;
+  --u-speak: #FFD9DD;
+}
+/* Muted while a game is running: mute is the more restrictive fact, so red
+   wins. Declared last so it beats the apex block on equal specificity. */
+body.state-apex.state-muted {
+  --u-neon: #FF3B4E; --u-neon2: #7A1A24;
+  --u-ink: #F7CCD1; --u-title: var(--u-neon);
+  --u-idle: #8A2E38; --u-listen: #FF3B4E; --u-think: #E02B3C;
+}
+
+/* Theme changes ease. An instant palette flip reads as a glitch, not a mode. */
+#ucore, #ucore * { transition: fill 380ms ease, stroke 380ms ease, color 380ms ease; }
+
+#ucore {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 440px;
+  height: 440px;
+  margin: -220px 0 0 -220px;
+  z-index: 15;
+  pointer-events: none;          /* the core is never a click target */
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+#ucore.ready { opacity: 1; }
+body.ghost #ucore { opacity: 0.55; }
+
+@keyframes uSpin  { to { transform: rotate(360deg); } }
+@keyframes uSpinR { to { transform: rotate(-360deg); } }
+
+#ucore .spin  { transform-box: view-box; transform-origin: 220px 220px; animation: uSpin 64s linear infinite; }
+#ucore .spinr { transform-box: view-box; transform-origin: 220px 220px; animation: uSpinR 96s linear infinite; }
+
+/* Bars are transform-scaled, not re-pathed, so a frame costs one style write
+   per bar rather than a layout pass. */
+#ucore .bar {
+  transform-box: view-box;
+  transform-origin: 220px 88px;
+  transition: transform 70ms linear;
+}
+
+#ucore .wordmark {
+  font-family: 'TronDisplay', 'Segoe UI Light', system-ui, sans-serif;
+  letter-spacing: 3px;
+}
+
+/* Silent mode: the core dims but never stops -- a frozen orb reads as crashed. */
+body.silent #ucore { opacity: 0.30; }

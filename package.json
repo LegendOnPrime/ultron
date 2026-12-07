@@ -1,0 +1,29 @@
+{
+  "name": "ultron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ULTRON - autonomous always-on multi-agent desktop companion (Electron + RuFlo swarm)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "icon": "node scripts/make-icon.js",
+    "swarm": "npx @claude-flow/cli@latest swarm init --topology hierarchical --max-agents 8 --strategy specialized",
+    "vault": "node scripts/bootstrap-vault.js"
+  },
+  "keywords": [
+    "electron",
+    "hud",
+    "ruflo",
+    "agents",
+    "overlay"
+  ],
+  "author": "LegendOnPrime",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^33.4.11"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.233"
+  }
+}

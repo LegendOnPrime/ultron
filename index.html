@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ULTRON</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="core.css" />
+<link rel="stylesheet" href="coder.css" />
+</head>
+<body class="t-black">
+
+  <!-- atmosphere: depth without a starfield. The vault atlas is gone. -->
+  <div id="field"></div>
+  <div id="scanlines"></div>
+
+  <!-- circuit traces, drawn once and left alone -->
+  <svg id="traces" aria-hidden="true"></svg>
+
+  <div id="top-accent"></div>
+
+  <!-- frameless drag handle. Deliberately NOT -webkit-app-region: drag --
+       the compositor resolves that before JS runs and swallows the mousedown
+       we need while the window is click-through. ui.js moves it by hand. -->
+  <div id="drag-strip">
+    <span id="drag-title">ULTRON</span>
+    <span id="drag-mark">// INTERFACE</span>
+    <div id="win-controls">
+      <button class="wbtn" id="win-theme" type="button" title="Cycle theme">THEME</button>
+      <button class="wbtn" id="win-pin"   type="button" title="Always on top">PIN</button>
+      <button class="wbtn" id="win-ghost" type="button" title="Ghost - click through to the desktop">GHOST</button>
+      <button class="wbtn" id="win-min"   type="button" title="Minimize">&#8211;</button>
+      <button class="wbtn" id="win-full"  type="button" title="Fullscreen (F11)">&#9974;</button>
+      <button class="wbtn danger" id="win-close" type="button" title="Hide to tray (Ctrl+Alt+L to bring back)">&times;</button>
+    </div>
+  </div>
+
+  <!-- masthead -->
+  <div id="masthead">
+    <div id="mast-status">
+      <span id="mast-dot"></span>
+      <span id="mast-text">SYSTEM STATUS: BOOTING</span>
+    </div>
+    <div id="mast-rule"></div>
+    <div id="mast-name">ULTRON</div>
+    <div id="mast-sub">INTERFACE</div>
+  </div>
+
+  <!-- the reactive core, built by core.js -->
+  <div id="ucore"></div>
+
+  <!-- ===================== PANELS =====================
+       Every field is sourced or visibly marked. Nothing here is invented. -->
+
+  <div class="panel" id="p-diag">
+    <div class="p-head"><span class="p-title">DIAGNOSTICS</span><span class="chip" id="diag-chip">LIVE</span></div>
+    <div class="p-rows">
+      <div class="row"><span class="k">cpu load</span><span class="v" id="d-cpu">&mdash;</span></div>
+      <div class="row"><span class="k">memory free</span><span class="v" id="d-mem">&mdash;</span></div>
+      <div class="row"><span class="k">uptime</span><span class="v" id="d-up">&mdash;</span></div>
+      <div class="row"><span class="k">voice</span><span class="v" id="d-voice">starting&hellip;</span></div>
+      <div class="row"><span class="k">mic</span><span class="v" id="d-mic">offline</span></div>
+    </div>
+    <div class="meter"><div class="meter-fill" id="rms-fill"></div></div>
+  </div>
+
+  <div class="panel" id="p-alert">
+    <div class="p-head"><span class="p-title">ALERTS</span><span class="chip" id="alert-chip">CLEAR</span></div>
+    <div class="p-rows">
+      <div class="row"><span class="k">permission gate</span><span class="v" id="a-gate">clear</span></div>
+      <div class="row"><span class="k">destructive guard</span><span class="v">armed</span></div>
+      <div class="row"><span class="k">silent mode</span><span class="v" id="a-silent">off</span></div>
+      <div class="row"><span class="k">directives</span><span class="v" id="a-directives">0 rules</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-tasks">
+    <div class="p-head"><span class="p-title">TASKS</span><span class="chip" id="tasks-chip">IDLE</span></div>
+    <div id="coder-sessions"></div>
+    <div id="tasks-empty" class="empty">no sessions running</div>
+  </div>
+
+  <div class="panel" id="p-vault">
+    <div class="p-head"><span class="p-title">VAULT</span><span class="chip" id="vault-chip">&mdash;</span></div>
+    <div class="p-rows">
+      <div class="row"><span class="k">notes</span><span class="v" id="v-notes">&mdash;</span></div>
+      <div class="row"><span class="k">wikilinks</span><span class="v" id="v-links">&mdash;</span></div>
+      <div class="row"><span class="k">last scan</span><span class="v" id="v-scan">&mdash;</span></div>
+      <div class="row"><span class="k">local time</span><span class="v" id="v-clock">&mdash;</span></div>
+    </div>
+  </div>
+
+  <!-- transcript: this IS the companion console. console.js owns the inner ids. -->
+  <div class="panel" id="console">
+    <div class="p-head" id="console-head">
+      <span class="p-title">TRANSCRIPT</span>
+      <span class="chip" id="console-state">voice offline</span>
+    </div>
+    <div id="console-log"></div>
+    <div id="console-entry">
+      <span id="console-caret">&rsaquo;</span>
+      <input id="console-input" type="text" spellcheck="false" autocomplete="off"
+             placeholder="say &quot;Ultron, launch apex&quot; &mdash; or type it" />
+    </div>
+  </div>
+
+  <!-- Claude Code lane. Read-only by construction: it renders, it never approves. -->
+  <div id="coder" hidden>
+    <div id="coder-head">
+      <span class="p-title">CLAUDE CODE</span>
+      <span class="chip" id="coder-mode">idle</span>
+    </div>
+    <div id="coder-log"></div>
+    <div id="coder-ask" hidden>
+      <div id="coder-ask-what"></div>
+      <div id="coder-ask-hint">say <b>yes</b> or <b>no</b></div>
+    </div>
+  </div>
+
+  <!-- note reader, opened from the console -->
+  <div id="reader" hidden>
+    <div id="reader-head">
+      <span id="reader-title">&nbsp;</span>
+      <button id="reader-close" type="button" title="Close (Esc)">&times;</button>
+    </div>
+    <div id="reader-path"></div>
+    <div id="reader-meta"></div>
+    <div id="reader-tags"></div>
+    <div id="reader-trunc" hidden></div>
+    <div id="reader-body"></div>
+    <div id="reader-relations">
+      <div class="rel-head">LINKED FROM</div>
+      <div class="rel-list" id="reader-backlinks"></div>
+      <div class="rel-head">LINKS TO</div>
+      <div class="rel-list" id="reader-outlinks"></div>
+    </div>
+    <div id="reader-foot">
+      <button id="reader-reveal" type="button">REVEAL IN OBSIDIAN</button>
+      <span id="reader-status"></span>
+    </div>
+  </div>
+
+  <div id="status-bar">
+    <span id="status-dot"></span>
+    <span id="status-text">ALL SYSTEMS NOMINAL</span>
+    <span id="status-hint">ctrl+alt+L show / hide &middot; ctrl+alt+Q quit</span>
+  </div>
+
+  <script src="reader.js"></script>
+  <script src="console.js"></script>
+  <script src="coderpanel.js"></script>
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
