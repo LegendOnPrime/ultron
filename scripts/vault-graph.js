@@ -38,7 +38,6 @@ const PALETTE = {
   'wiki/entities': '#FF5A78',
   'wiki/concepts': '#78AAFF',
   'wiki/sources': '#FFD166',
-  'wiki/school': '#B48EFF',
   wiki: '#FFFFFF',
   'raw/articles': '#7A8AA8',
   '(root)': '#E8EDF7'
@@ -343,8 +342,8 @@ function scanVault(vaultRoot) {
  * Resolve one wikilink target, in Obsidian's own order of preference:
  *   1. exact vault-relative path
  *   2. path + `.md`
- *   3. unique basename           -- covers bare `[[hydra]]` style links
- *   4. unique partial-path suffix -- covers `[[sources/llm-wiki-pattern]]`,
+ *   3. unique basename           -- covers bare `[[note]]` style links
+ *   4. unique partial-path suffix -- covers `[[sources/some-note]]`,
  *      where the basename alone is ambiguous but the partial path is not
  *
  * Anything still ambiguous resolves to nothing: guessing would fabricate

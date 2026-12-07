@@ -135,7 +135,7 @@ const SITES = new Map([
   ['instagram', 'https://www.instagram.com'], ['facebook', 'https://www.facebook.com'],
   ['linkedin', 'https://www.linkedin.com'], ['whatsapp', 'https://web.whatsapp.com'],
   ['stack overflow', 'https://stackoverflow.com'], ['stackoverflow', 'https://stackoverflow.com'],
-  ['outlook', 'https://outlook.live.com'], ['polymarket', 'https://polymarket.com'],
+  ['outlook', 'https://outlook.live.com'],
   ['steam store', 'https://store.steampowered.com'],
 ]);
 
